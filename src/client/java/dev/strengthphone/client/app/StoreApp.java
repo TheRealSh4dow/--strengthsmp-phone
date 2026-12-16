@@ -13,7 +13,7 @@ public class StoreApp extends App {
     private final Map<String, Long> downloading = new HashMap<>();
     private float scroll;
 
-    public StoreApp(PhoneScreen p) {
+    public StoreApp(PhoneUI p) {
         super(p);
     }
 

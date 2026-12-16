@@ -12,7 +12,7 @@ public class LibraryApp extends App {
     private float scroll;
     private final List<Object[]> hits = new ArrayList<>(); // {AppInfo, x, y}
 
-    public LibraryApp(PhoneScreen p) {
+    public LibraryApp(PhoneUI p) {
         super(p);
         search.max = 20;
     }

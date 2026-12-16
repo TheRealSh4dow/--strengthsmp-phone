@@ -1,4 +1,11 @@
 {
-  "key.strengthphone.open": "Open Phone",
-  "key.category.strengthphone.phone": "Strength SMP Phone"
+  "key.strengthphone.open": "Open Phone (full screen)",
+  "key.category.strengthphone.phone": "Strength SMP Phone",
+  "key.strengthphone.hold": "Hold / Lower Phone (off hand)",
+  "key.strengthphone.up": "Held Phone: Up",
+  "key.strengthphone.down": "Held Phone: Down",
+  "key.strengthphone.left": "Held Phone: Left",
+  "key.strengthphone.right": "Held Phone: Right",
+  "key.strengthphone.select": "Held Phone: Tap",
+  "key.strengthphone.back": "Held Phone: Back / Put away"
 }

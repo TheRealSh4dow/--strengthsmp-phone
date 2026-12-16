@@ -26,7 +26,7 @@ public class ClockApp extends App {
 
     private int tab;
 
-    public ClockApp(PhoneScreen p) {
+    public ClockApp(PhoneUI p) {
         super(p);
     }
 

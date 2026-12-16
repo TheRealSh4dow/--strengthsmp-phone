@@ -1,7 +1,16 @@
 # Strength SMP Phone (Fabric 1.21.11)
 
-An iPhone-style phone for Minecraft Java, inspired by the phone from Strength SMP. Press **K** (rebindable under
-*Controls > Strength SMP Phone*) to open it. Works on **any** multiplayer server, no server install needed.
+An iPhone-style phone for Minecraft Java, inspired by the phone from Strength SMP. Works on **any** multiplayer
+server, no server install needed. Two ways to use it (all keys rebindable under *Controls > Strength SMP Phone*):
+
+| Mode | Key | What it is |
+|---|---|---|
+| **Phone only** (full screen) | **K** | Big phone in the middle of the screen, use it with the mouse. The world keeps running. |
+| **Held in your off hand** | **H** | The phone rises into your off-hand corner of the screen while you keep walking, fighting and looking. H again (or Backspace at the home screen) puts it away. |
+
+**Held-mode controls** (your mouse stays on the camera): **Arrow keys** move a pointer, **Enter** taps, **Backspace** goes back / puts the phone away. In games the arrows are the game controls (Enter = start/jump).
+The held phone sways while you move, sits on your non-main-hand side, and the app you have open is shared with full-screen mode, so you can switch between the two at any time.
+Held mode is a HUD overlay: other players can't see it, and text typing (search boxes, messages) needs full-screen mode.
 
 ## Apps
 | App | What it does |
@@ -13,7 +22,10 @@ An iPhone-style phone for Minecraft Java, inspired by the phone from Strength SM
 | App Library | Installed apps grouped by category, with search |
 | App Store | Download/remove the games (Pixel Paddle, Ship Wrecked, Rail Runners) |
 
-Games (install from the App Store): **Pixel Paddle** (neon pong vs CPU), **Ship Wrecked** (Battleship), **Rail Runners** (3-lane subway runner; A/D, W/Space, S or swipe).
+Games, all **3D** (install from the App Store; drawn with a small built-in perspective renderer, no assets needed):
+- **Pixel Paddle 3D**: neon 3D pong on a glowing table. Mouse, A/D or arrows.
+- **Ship Wrecked 3D**: Battleship on a rolling 3D sea. Tap a cell to fire; ships appear as 3D hulls when sunk, hits burn, misses splash.
+- **Rail Runners 3D**: behind-the-runner subway run with 3D trains, barriers and coins. A/D lane, W/Space jump, S slide, or swipe.
 
 Tips: click the big home-screen clock to change wallpaper. Click the home bar (bottom) or press Esc to go home. Click outside the phone to close it. The world keeps running while the phone is open.
 

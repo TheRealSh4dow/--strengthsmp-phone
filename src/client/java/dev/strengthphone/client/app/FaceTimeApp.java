@@ -15,7 +15,7 @@ public class FaceTimeApp extends App {
     private float scroll;
     private final TextField quick = new TextField();
 
-    public FaceTimeApp(PhoneScreen p) {
+    public FaceTimeApp(PhoneUI p) {
         super(p);
         quick.max = 100;
     }
@@ -81,7 +81,7 @@ public class FaceTimeApp extends App {
     }
 
     private void bigFace(GuiGraphics g, int size, int y) {
-        PlayerInfo pi = PhoneScreen.peerInfo();
+        PlayerInfo pi = PhoneUI.peerInfo();
         Gfx.rrect(g, W / 2 - size / 2 - 3, y - 3, size + 6, size + 6, 6, 0x33FFFFFF);
         Gfx.avatar(g, CallState.peerName, pi, W / 2 - size / 2, y, size);
     }

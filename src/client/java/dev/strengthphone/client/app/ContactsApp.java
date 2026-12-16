@@ -23,7 +23,7 @@ public class ContactsApp extends App {
     private long lastBuild;
     private boolean addRow;
 
-    public ContactsApp(PhoneScreen p) {
+    public ContactsApp(PhoneUI p) {
         super(p);
         search.max = 16;
         msg.max = 120;

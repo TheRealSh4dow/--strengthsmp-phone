@@ -17,15 +17,17 @@ public class CameraApp extends App {
     private boolean selfie, hideHud = true, shooting;
     private final CameraType original;
 
-    public CameraApp(PhoneScreen p) {
+    public CameraApp(PhoneUI p) {
         super(p);
         original = Minecraft.getInstance().options.getCameraType();
     }
 
     @Override public boolean transparent() { return true; }
+    @Override public boolean keepAlive() { return false; }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float dt) {
+        if (shooting && !CameraJob.busy()) { shooting = false; selfie = false; }   // shot finished, job restored the view
         g.fill(0, 0, W, TOP, 0xFF000000);
         g.fill(0, BOTTOM, W, H, 0xFF000000);
         // viewfinder overlay: rule-of-thirds grid and corner brackets
