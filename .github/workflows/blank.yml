@@ -15,9 +15,10 @@ jobs:
           java-version: 21
 
       - name: Build JAR
+        working-directory: phonemod
         run: chmod +x gradlew && ./gradlew build
 
       - uses: actions/upload-artifact@v4
         with:
           name: strengthsmp-phone
-          path: build/libs/*.jar
+          path: phonemod/build/libs/*.jar
