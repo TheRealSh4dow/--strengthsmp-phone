@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "strengthphone",
+  "version": "${version}",
+  "name": "Strength SMP Phone",
+  "description": "An iPhone-style phone for any multiplayer server: Contacts, FaceTime, Clock, Camera, App Store, App Library and three games. Client-side; optional server companion for real FaceTime calls.",
+  "authors": ["Strength Phone contributors"],
+  "license": "MIT",
+  "icon": "assets/strengthphone/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.strengthphone.StrengthPhone"],
+    "client": ["dev.strengthphone.client.StrengthPhoneClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,145 @@
+package dev.strengthphone.client;
+
+import dev.strengthphone.net.PhoneSignal;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
+
+import java.util.UUID;
+
+/** FaceTime call state machine. Real signalling only works when the server has the companion; otherwise a chat ping. */
+public final class CallState {
+    public enum Phase { IDLE, OUTGOING, INCOMING, CONNECTED }
+
+    public static Phase phase = Phase.IDLE;
+    public static UUID peerId;
+    public static String peerName = "";
+    public static long since;
+    public static boolean pingOnly;
+    public static String note = "";
+    public static String lastEvent = "";
+    public static long lastEventAt;
+    private static long lastRing;
+
+    private CallState() {}
+
+    public static boolean hasCompanion() {
+        try {
+            return ClientPlayNetworking.canSend(PhoneSignal.TYPE);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static void send(String kind, UUID to) {
+        if (to != null && hasCompanion()) ClientPlayNetworking.send(new PhoneSignal(kind, to.toString(), ""));
+    }
+
+    private static void reset(String event) {
+        phase = Phase.IDLE;
+        peerId = null;
+        note = "";
+        if (event != null) {
+            lastEvent = event;
+            lastEventAt = System.currentTimeMillis();
+        }
+    }
+
+    public static void call(UUID id, String name) {
+        if (phase != Phase.IDLE) return;
+        Minecraft mc = Minecraft.getInstance();
+        peerId = id;
+        peerName = name;
+        since = System.currentTimeMillis();
+        phase = Phase.OUTGOING;
+        if (hasCompanion()) {
+            pingOnly = false;
+            note = "Ringing " + name + "'s phone...";
+            send("RING", id);
+        } else {
+            pingOnly = true;
+            note = "This server has no phone companion, so a chat ping was sent instead.";
+            if (PhoneConfig.get().chatPingFallback && mc.player != null) {
+                mc.player.connection.sendCommand(PhoneConfig.get().messageCommand + " " + name
+                        + " [FaceTime] " + mc.player.getName().getString() + " is calling you!");
+            }
+        }
+    }
+
+    public static void accept() {
+        if (phase != Phase.INCOMING) return;
+        send("ACCEPT", peerId);
+        phase = Phase.CONNECTED;
+        since = System.currentTimeMillis();
+    }
+
+    public static void decline() {
+        if (phase == Phase.INCOMING) send("DECLINE", peerId);
+        reset(null);
+    }
+
+    public static void end() {
+        if (phase == Phase.IDLE) return;
+        if (!pingOnly) send("END", peerId);
+        reset(null);
+    }
+
+    public static void onSignal(PhoneSignal s) {
+        UUID id;
+        try {
+            id = UUID.fromString(s.uuid());
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        switch (s.kind()) {
+            case "RING" -> {
+                if (phase == Phase.IDLE) {
+                    phase = Phase.INCOMING;
+                    peerId = id;
+                    peerName = s.name();
+                    since = System.currentTimeMillis();
+                    pingOnly = false;
+                    lastRing = 0;
+                } else {
+                    send("DECLINE", id); // busy
+                }
+            }
+            case "ACCEPT" -> {
+                if (phase == Phase.OUTGOING && id.equals(peerId)) {
+                    phase = Phase.CONNECTED;
+                    since = System.currentTimeMillis();
+                }
+            }
+            case "DECLINE" -> {
+                if (phase == Phase.OUTGOING && id.equals(peerId)) reset(peerName + " declined the call");
+            }
+            case "END" -> {
+                if (phase != Phase.IDLE && id.equals(peerId)) reset("Call with " + peerName + " ended");
+            }
+            default -> {
+            }
+        }
+    }
+
+    public static void tick(Minecraft mc) {
+        long now = System.currentTimeMillis();
+        if (phase == Phase.INCOMING) {
+            if (now - lastRing > 1600) {
+                lastRing = now;
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.3f));
+            }
+            if (now - since > 30000) decline();
+        } else if (phase == Phase.OUTGOING) {
+            if (pingOnly && now - since > 12000) reset(null);
+            else if (!pingOnly && now - since > 30000) {
+                send("END", peerId);
+                reset(peerName + " did not answer");
+            }
+        }
+    }
+
+    public static void reset() {
+        reset(null);
+    }
+}
