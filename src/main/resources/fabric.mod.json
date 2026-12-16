@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "Strength SMP Phone",
   "description": "An iPhone-style phone for any multiplayer server: Contacts, FaceTime, Clock, Camera, App Store, App Library and three games. Client-side; optional server companion for real FaceTime calls.",
-  "authors": ["Strength Phone contributors"],
+  "authors": ["TheRealSh4dow"],
   "license": "MIT",
   "icon": "assets/strengthphone/icon.png",
   "environment": "*",

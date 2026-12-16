@@ -18,7 +18,25 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class StrengthPhoneClient implements ClientModInitializer {
-    public static KeyMapping OPEN_KEY, HOLD_KEY, UP, DOWN, LEFT, RIGHT, SELECT, BACK;
+    public static KeyMapping OPEN_KEY, HOLD_KEY, CURSOR_KEY, CLOSE_KEY, HOME_KEY, NOTIF_KEY, UP, DOWN, LEFT, RIGHT, SELECT, BACK;
+
+    /** True if the key mapping is currently bound to this GLFW key code. */
+    public static boolean is(KeyMapping m, int key) {
+        return m != null && KeyBindingHelper.getBoundKeyOf(m).getValue() == key;
+    }
+
+    private static void mention(String text, boolean playerChat) {
+        PhoneConfig cfg = PhoneConfig.get();
+        Minecraft mc = Minecraft.getInstance();
+        if (!cfg.notifyMentions || mc.player == null) return;
+        String self = mc.player.getName().getString();
+        if (text.startsWith("<" + self + ">")) return;
+        boolean whisper = text.contains("whispers to you");
+        boolean chatLine = playerChat || text.startsWith("<");
+        if (whisper || (chatLine && text.toLowerCase().contains(self.toLowerCase()))) {
+            Notifications.post("contacts", whisper ? "New message" : "You were mentioned", text);
+        }
+    }
 
     private static KeyMapping reg(String name, int key, KeyMapping.Category cat) {
         return KeyBindingHelper.registerKeyBinding(new KeyMapping("key.strengthphone." + name, InputConstants.Type.KEYSYM, key, cat));
@@ -33,6 +51,10 @@ public class StrengthPhoneClient implements ClientModInitializer {
                 new KeyMapping("key.strengthphone.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
 
         HOLD_KEY = reg("hold", GLFW.GLFW_KEY_H, category);
+        CURSOR_KEY = reg("cursor", GLFW.GLFW_KEY_P, category);
+        CLOSE_KEY = reg("close", GLFW.GLFW_KEY_END, category);
+        HOME_KEY = reg("home", GLFW.GLFW_KEY_HOME, category);
+        NOTIF_KEY = reg("notifications", GLFW.GLFW_KEY_N, category);
         UP = reg("up", GLFW.GLFW_KEY_UP, category);
         DOWN = reg("down", GLFW.GLFW_KEY_DOWN, category);
         LEFT = reg("left", GLFW.GLFW_KEY_LEFT, category);
@@ -44,6 +66,9 @@ public class StrengthPhoneClient implements ClientModInitializer {
             while (HOLD_KEY.consumeClick()) {
                 if (mc.player != null && mc.screen == null) HeldPhone.toggle();
             }
+            while (CURSOR_KEY.consumeClick()) {
+                if (mc.player != null && mc.screen == null) HeldPhone.openCursorMode(mc);
+            }
             HeldPhone.tick(mc);
             while (OPEN_KEY.consumeClick()) {
                 if (mc.player != null && mc.screen == null) mc.setScreen(new PhoneScreen());
@@ -53,6 +78,12 @@ public class StrengthPhoneClient implements ClientModInitializer {
             ClockApp.backgroundTick(mc);
             CameraJob.tick(mc);
         });
+
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (!overlay) mention(message.getString(), false);
+        });
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.CHAT.register(
+                (message, signed, sender, params, ts) -> mention(message.getString(), true));
 
         ClientPlayNetworking.registerGlobalReceiver(PhoneSignal.TYPE, (payload, context) -> CallState.onSignal(payload));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {

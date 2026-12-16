@@ -17,7 +17,13 @@ public final class PhoneConfig {
     public List<String> favorites = new ArrayList<>();
     public List<String> customContacts = new ArrayList<>();
     public float battery = 87f;
-    public int wallpaper = 0;
+    public int wallpaper = 0;                               // preset index, or -1 for the custom gradient
+    public String customTop = "#3B1470", customBottom = "#000000";
+    public int iconStyle = 0;                               // 0 default, 1 shadow (purple tint), 2 glass
+    public int lockSeconds = 30;                            // auto-lock after being hidden this long (0 = never)
+    public boolean notifyMentions = true;
+    public int heldSize = 1;                                // 0 small, 1 medium, 2 large
+    public String offhandItem = "";                         // e.g. "minecraft:clock"; empty = phone can always be held
     public boolean use24h = true;
     public String messageCommand = "msg";                   // used for Messages + FaceTime fallback ping
     public boolean chatPingFallback = true;

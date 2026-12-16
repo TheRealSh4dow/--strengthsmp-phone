@@ -1,4 +1,4 @@
-# Strength SMP Phone (Fabric 1.21.11)
+# Strength SMP Phone 3.0 (Fabric 1.21.11) - by TheRealSh4dow
 
 An iPhone-style phone for Minecraft Java, inspired by the phone from Strength SMP. Works on **any** multiplayer
 server, no server install needed. Two ways to use it (all keys rebindable under *Controls > Strength SMP Phone*):
@@ -7,6 +7,23 @@ server, no server install needed. Two ways to use it (all keys rebindable under 
 |---|---|---|
 | **Phone only** (full screen) | **K** | Big phone in the middle of the screen, use it with the mouse. The world keeps running. |
 | **Held in your off hand** | **H** | The phone rises into your off-hand corner of the screen while you keep walking, fighting and looking. H again (or Backspace at the home screen) puts it away. |
+
+### Keybinds (all in *Controls > Strength SMP Phone*)
+| Default | Action |
+|---|---|
+| K | Open phone (full screen) |
+| H | Hold / lower phone in your off hand |
+| P | Toggle **offhand cursor mode** (only works while the phone is held). Vanilla also uses P for Social Interactions, so rebind one of them |
+| End | Close phone |
+| Home | Return to home screen |
+| N | Notification center |
+| Arrows / Enter / Backspace | Held-phone pointer, tap, back (when not in cursor mode) |
+
+### Offhand cursor mode
+With the phone held (H), press **P**: your real mouse cursor appears over the held phone. Click icons and buttons, scroll lists, type in text fields, open/close apps. Your walk/jump/sneak/sprint keys keep working, but the mouse is free, so the camera does not turn and clicks do not hit the world (use the plain held mode for fighting). Press P or Esc again to go back. Cursor mode only exists while the phone is held; optionally require a real item in your offhand (e.g. `minecraft:clock`) under Settings > Held phone.
+
+### 3.0 phone features
+Lock screen (auto-locks after being hidden, configurable), notification center (pull down the status bar or press N: FaceTime calls, missed calls, chat mentions/whispers, timer, photos), app switcher (back / home / recents buttons; double-tap the home bar), app folders (installed games group into a "Games" folder), home search, Settings app (8 wallpapers + custom hex gradient, 3 icon styles, lock timing, held-phone size, messaging), purple/black theme.
 
 **Held-mode controls** (your mouse stays on the camera): **Arrow keys** move a pointer, **Enter** taps, **Backspace** goes back / puts the phone away. In games the arrows are the game controls (Enter = start/jump).
 The held phone sways while you move, sits on your non-main-hand side, and the app you have open is shared with full-screen mode, so you can switch between the two at any time.

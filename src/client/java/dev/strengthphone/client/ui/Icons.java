@@ -6,6 +6,24 @@ import net.minecraft.client.gui.GuiGraphics;
 public final class Icons {
     private Icons() {}
 
+    /** Draws an icon with the user's chosen icon style applied. */
+    public static void drawStyled(GuiGraphics g, String id, int x, int y, int size) {
+        draw(g, id, x, y, size);
+        int style = dev.strengthphone.client.PhoneConfig.get().iconStyle;
+        if (style == 0) return;
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        float s = size / 40f;
+        g.pose().scale(s, s);
+        if (style == 1) {                                  // shadow: purple/black tint
+            Gfx.rrectGrad(g, 0, 0, 40, 40, 10, 0x667B2FF7, 0xAA000000);
+        } else {                                           // glass: gloss band + rim
+            Gfx.rrect(g, 2, 2, 36, 15, 8, 0x30FFFFFF);
+            g.fill(6, 39, 34, 40, 0x40FFFFFF);
+        }
+        g.pose().popMatrix();
+    }
+
     public static void draw(GuiGraphics g, String id, int x, int y, int size) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
@@ -83,6 +101,15 @@ public final class Icons {
                     g.fill(20 - w, yy, 20 + w, yy + 1, 0xFF5A2A18);
                 }
                 Gfx.circle(g, 20, 27, 3, WHITE);
+            }
+            case "settings" -> {
+                Gfx.rrectGrad(g, 0, 0, 40, 40, 10, 0xFF8E8E98, 0xFF4A4A52);
+                Gfx.circle(g, 20, 20, 12, 0xFFD8D8DE);
+                for (int i = 0; i < 8; i++) {
+                    double a = i * Math.PI / 4;
+                    Gfx.circle(g, (int) (20 + 13 * Math.sin(a)), (int) (20 - 13 * Math.cos(a)), 3, 0xFFD8D8DE);
+                }
+                Gfx.circle(g, 20, 20, 6, 0xFF4A4A52);
             }
             default -> Gfx.rrect(g, 0, 0, 40, 40, 10, 0xFF888888);
         }

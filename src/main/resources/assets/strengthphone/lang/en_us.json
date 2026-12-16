@@ -7,5 +7,9 @@
   "key.strengthphone.left": "Held Phone: Left",
   "key.strengthphone.right": "Held Phone: Right",
   "key.strengthphone.select": "Held Phone: Tap",
-  "key.strengthphone.back": "Held Phone: Back / Put away"
+  "key.strengthphone.back": "Held Phone: Back / Put away",
+  "key.strengthphone.cursor": "Toggle Offhand Phone Cursor Mode",
+  "key.strengthphone.close": "Close Phone",
+  "key.strengthphone.home": "Return to Home Screen",
+  "key.strengthphone.notifications": "Notification Center"
 }

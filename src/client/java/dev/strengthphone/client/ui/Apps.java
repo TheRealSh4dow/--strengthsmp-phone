@@ -16,6 +16,7 @@ public final class Apps {
             new AppInfo("camera", "Camera", "Utilities", true, "Selfies and photos", CameraApp::new),
             new AppInfo("library", "App Library", "Utilities", true, "All your apps", LibraryApp::new),
             new AppInfo("store", "App Store", "Utilities", true, "Get new apps", StoreApp::new),
+            new AppInfo("settings", "Settings", "Utilities", true, "Wallpaper, lock screen, held phone", SettingsApp::new),
             new AppInfo("pixelpaddle", "Pixel Paddle", "Games", false, "Neon pong. First to 7 wins", PaddleGame::new),
             new AppInfo("shipwrecked", "Ship Wrecked", "Games", false, "Sink the enemy fleet", ShipGame::new),
             new AppInfo("railrunners", "Rail Runners", "Games", false, "Dodge trains, grab coins", RailGame::new));

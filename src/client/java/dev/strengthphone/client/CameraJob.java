@@ -46,6 +46,7 @@ public final class CameraJob {
                     msg -> mc.execute(() -> mc.gui.getChat().addMessage(msg)));
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_LOOM_SELECT_PATTERN, 1.8f));
             photos++;
+            Notifications.post("camera", "Photo saved", "Saved to your screenshots folder");
             mc.options.hideGui = prevHide;
             if (restore != null) mc.options.setCameraType(restore);
             ticks = -1;

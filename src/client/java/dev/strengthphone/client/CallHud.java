@@ -11,6 +11,15 @@ final class CallHud {
     static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen != null || mc.options.hideGui) return;
+        if (!dev.strengthphone.client.ui.HeldPhone.active() && Notifications.toastActive() && CallState.phase != CallState.Phase.INCOMING) {
+            Notifications.Note n = Notifications.toast;
+            String text = n.title + ": " + n.text;
+            if (text.length() > 60) text = text.substring(0, 60) + "...";
+            int tw = mc.font.width(text) + 20, tx = g.guiWidth() - tw - 6;
+            g.fill(tx, 30, tx + tw, 46, 0xE01E1033);
+            g.fill(tx, 30, tx + 2, 46, 0xFF8B3DFF);
+            g.drawString(mc.font, text, tx + 10, 34, 0xFFFFFFFF, false);
+        }
         CallState.Phase p = CallState.phase;
         if (p == CallState.Phase.IDLE || p == CallState.Phase.OUTGOING) return;
         String text;

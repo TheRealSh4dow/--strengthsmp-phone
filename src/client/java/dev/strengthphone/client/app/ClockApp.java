@@ -40,6 +40,7 @@ public class ClockApp extends App {
             tmRemain = 0;
             ringUntil = now + 6000;
             mc.gui.setOverlayMessage(Component.literal("Timer finished!"), false);
+            dev.strengthphone.client.Notifications.post("clock", "Timer", "Time's up!");
         }
         if (tmRinging) {
             if (now > ringUntil) tmRinging = false;

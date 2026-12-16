@@ -101,6 +101,7 @@ public final class CallState {
                     since = System.currentTimeMillis();
                     pingOnly = false;
                     lastRing = 0;
+                    Notifications.post("facetime", s.name(), "Incoming FaceTime call");
                 } else {
                     send("DECLINE", id); // busy
                 }
@@ -129,7 +130,10 @@ public final class CallState {
                 lastRing = now;
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.3f));
             }
-            if (now - since > 30000) decline();
+            if (now - since > 30000) {
+                Notifications.post("facetime", "Missed FaceTime", "You missed a call from " + peerName);
+                decline();
+            }
         } else if (phase == Phase.OUTGOING) {
             if (pingOnly && now - since > 12000) reset(null);
             else if (!pingOnly && now - since > 30000) {

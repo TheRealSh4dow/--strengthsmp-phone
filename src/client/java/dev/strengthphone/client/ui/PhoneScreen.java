@@ -101,6 +101,11 @@ public class PhoneScreen extends Screen {
             onClose();
             return true;
         }
+        if (!ui.typing()) {
+            if (StrengthPhoneClient.is(StrengthPhoneClient.CLOSE_KEY, key)) { onClose(); return true; }
+            if (StrengthPhoneClient.is(StrengthPhoneClient.HOME_KEY, key)) { ui.home(); return true; }
+            if (StrengthPhoneClient.is(StrengthPhoneClient.NOTIF_KEY, key)) { ui.toggleNotifications(); return true; }
+        }
         ui.key(key, true);
         return true;
     }
