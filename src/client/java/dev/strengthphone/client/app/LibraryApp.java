@@ -80,7 +80,7 @@ public class LibraryApp extends App {
         return true;
     }
 
-    @Override public void scroll(float a) { scroll = Math.max(0, Math.min(200, scroll - a * 24)); }
+    @Override public void scroll(float a) { scroll = Math.max(0, Math.min(420, scroll - a * 24)); }
     @Override public void typed(char c) { search.type(c); }
     @Override public void key(int key, boolean down) { if (down) search.key(key); }
 

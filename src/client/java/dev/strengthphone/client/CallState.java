@@ -18,6 +18,8 @@ public final class CallState {
     public static long since;
     public static boolean pingOnly;
     public static String note = "";
+    public static boolean micMuted, camOn = true, selfie, testMode;
+    private static net.minecraft.client.CameraType savedCamera;
     public static String lastEvent = "";
     public static long lastEventAt;
     private static long lastRing;
@@ -36,7 +38,46 @@ public final class CallState {
         if (to != null && hasCompanion()) ClientPlayNetworking.send(new PhoneSignal(kind, to.toString(), ""));
     }
 
+    private static void enterConnected() {
+        phase = Phase.CONNECTED;
+        since = System.currentTimeMillis();
+        micMuted = false;
+        camOn = true;
+        selfie = false;
+        dev.strengthphone.client.video.CallVideo.clear();
+        dev.strengthphone.client.video.VoiceIO.start();
+    }
+
+    public static void setSelfie(boolean on) {
+        Minecraft mc = Minecraft.getInstance();
+        if (on == selfie) return;
+        if (on) {
+            savedCamera = mc.options.getCameraType();
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        } else if (savedCamera != null) {
+            mc.options.setCameraType(savedCamera);
+        }
+        selfie = on;
+    }
+
+    /** Local echo call: you see and hear yourself, to check that camera and microphone work. */
+    public static void startTest() {
+        if (phase != Phase.IDLE) return;
+        Minecraft mc = Minecraft.getInstance();
+        peerId = mc.player == null ? null : mc.player.getUUID();
+        peerName = "Test call (you)";
+        pingOnly = false;
+        testMode = true;
+        enterConnected();
+    }
+
     private static void reset(String event) {
+        if (phase == Phase.CONNECTED) {
+            setSelfie(false);
+            dev.strengthphone.client.video.VoiceIO.stop();
+        }
+        testMode = false;
+        dev.strengthphone.client.video.CallVideo.clear();
         phase = Phase.IDLE;
         peerId = null;
         note = "";
@@ -70,8 +111,7 @@ public final class CallState {
     public static void accept() {
         if (phase != Phase.INCOMING) return;
         send("ACCEPT", peerId);
-        phase = Phase.CONNECTED;
-        since = System.currentTimeMillis();
+        enterConnected();
     }
 
     public static void decline() {
@@ -81,7 +121,7 @@ public final class CallState {
 
     public static void end() {
         if (phase == Phase.IDLE) return;
-        if (!pingOnly) send("END", peerId);
+        if (!pingOnly && !testMode) send("END", peerId);
         reset(null);
     }
 
@@ -107,10 +147,7 @@ public final class CallState {
                 }
             }
             case "ACCEPT" -> {
-                if (phase == Phase.OUTGOING && id.equals(peerId)) {
-                    phase = Phase.CONNECTED;
-                    since = System.currentTimeMillis();
-                }
+                if (phase == Phase.OUTGOING && id.equals(peerId)) enterConnected();
             }
             case "DECLINE" -> {
                 if (phase == Phase.OUTGOING && id.equals(peerId)) reset(peerName + " declined the call");

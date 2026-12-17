@@ -33,13 +33,16 @@ Held mode is a HUD overlay: other players can't see it, and text typing (search 
 | App | What it does |
 |---|---|
 | Contacts | Tab-list players with heads, search, add offline friends, favorites, send messages |
-| FaceTime | Call players: rings on their phone (companion) or sends a chat ping (any server). Accept/decline, call timer, quick messages |
+| FaceTime | Real two-way calls: live video of each other's POV, voice, mute / camera off / flip (front camera), call timer. Needs the mod on the server (companion) and both players; otherwise it sends a chat ping. **Test call** loops your own camera and mic back so you can check them |
 | Clock | Analog + digital world clock, Minecraft world age/weather, stopwatch with laps, timer (keeps running while the phone is closed) |
-| Camera | See-through viewfinder, 3s/10s timer, hide HUD, selfie view, saves a normal screenshot |
+| Camera | Live viewfinder of your own POV (clean game view), 3s/10s timer, hide HUD, selfie view, in-phone Photos gallery, saves a full-size screenshot |
+| Calculator, Notes, Maps, Piano, Settings | Calculator with keyboard; Notes saved to config; Maps (coordinates, compass, biome, waypoints with a live arrow); Piano with note-block instruments + record/playback; Settings |
 | App Library | Installed apps grouped by category, with search |
 | App Store | Download/remove the games (Pixel Paddle, Ship Wrecked, Rail Runners) |
 
-Games, all **3D** (install from the App Store; drawn with a small built-in perspective renderer, no assets needed):
+Extra minigames from the App Store: **Snake**, **2048**, **Flappy Wings**, **Minesweeper**.
+
+Original games, all **3D** (install from the App Store; drawn with a small built-in perspective renderer, no assets needed):
 - **Pixel Paddle 3D**: neon 3D pong on a glowing table. Mouse, A/D or arrows.
 - **Ship Wrecked 3D**: Battleship on a rolling 3D sea. Tap a cell to fire; ships appear as 3D hulls when sunk, hits burn, misses splash.
 - **Rail Runners 3D**: behind-the-runner subway run with 3D trains, barriers and coins. A/D lane, W/Space jump, S slide, or swipe.
@@ -78,3 +81,10 @@ The jar is `build/libs/strengthsmp-phone-1.0.0.jar` (use the one without `-sourc
 
 ## Modrinth
 Project type: Mod. Loader: Fabric. Game version: 1.21.11. Environment: **Client required, Server optional**. Dependency: Fabric API (required). License: MIT.
+
+
+## FaceTime video and voice: how it works (and limits)
+- Your POV is grabbed from the game's framebuffer after the 3D world is drawn but before any GUI (so the phone itself is never in the picture), shrunk to 64x96, compressed (RGB565 + deflate, about 3-6 KB) and sent about 5 times per second. Voice is 8 kHz mono from your microphone in 100 ms chunks.
+- The server companion only relays video/voice between two players whose call was **actually rung and accepted**, with size and rate limits. Without the companion on the server, calls fall back to a chat ping (no video/voice).
+- The microphone is only opened while a call is connected. Mute stops sending. Quality is intentionally low (phone-call style, small pixelated video).
+- If colours look wrong (red and blue swapped) set `swapRedBlue` to `true` in `config/strengthphone.json`. `videoFps` (2-8) controls video rate.

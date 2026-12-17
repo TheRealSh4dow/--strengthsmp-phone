@@ -23,6 +23,10 @@ public final class PhoneConfig {
     public int lockSeconds = 30;                            // auto-lock after being hidden this long (0 = never)
     public boolean notifyMentions = true;
     public int heldSize = 1;                                // 0 small, 1 medium, 2 large
+    public int videoFps = 5;                                // FaceTime video frames per second (2-8)
+    public boolean swapRedBlue = false;                     // flip if camera colours look wrong on your GPU/driver
+    public List<String> notes = new ArrayList<>();
+    public List<String> waypoints = new ArrayList<>();      // "name|x|y|z|dimension"
     public String offhandItem = "";                         // e.g. "minecraft:clock"; empty = phone can always be held
     public boolean use24h = true;
     public String messageCommand = "msg";                   // used for Messages + FaceTime fallback ping
@@ -47,6 +51,8 @@ public final class PhoneConfig {
         if (inst.installed == null) inst.installed = new ArrayList<>();
         if (inst.favorites == null) inst.favorites = new ArrayList<>();
         if (inst.customContacts == null) inst.customContacts = new ArrayList<>();
+        if (inst.notes == null) inst.notes = new ArrayList<>();
+        if (inst.waypoints == null) inst.waypoints = new ArrayList<>();
         if (inst.highScores == null) inst.highScores = new HashMap<>();
         if (inst.messageCommand == null || !inst.messageCommand.matches("[A-Za-z0-9_:]{1,24}")) inst.messageCommand = "msg";
     }

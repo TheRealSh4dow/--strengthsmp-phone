@@ -301,6 +301,7 @@ public final class PhoneUI {
         items.add(new Item(Apps.get("library"), 0, 0, false));
         items.add(new Item(Apps.get("store"), 0, 0, false));
         items.add(new Item(Apps.get("settings"), 0, 0, false));
+        for (String id : new String[]{"calculator", "notes", "maps", "piano"}) items.add(new Item(Apps.get(id), 0, 0, false));
         List<AppInfo> games = installedGames();
         if (games.size() >= 2) items.add(new Item(null, 0, 0, true));
         else for (AppInfo a : games) items.add(new Item(a, 0, 0, false));

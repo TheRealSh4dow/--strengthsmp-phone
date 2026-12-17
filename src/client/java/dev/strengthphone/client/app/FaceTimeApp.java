@@ -3,6 +3,10 @@ package dev.strengthphone.client.app;
 import dev.strengthphone.client.CallState;
 import dev.strengthphone.client.PhoneConfig;
 import dev.strengthphone.client.ui.*;
+import dev.strengthphone.client.video.CallVideo;
+import dev.strengthphone.client.video.PovCapture;
+import dev.strengthphone.client.video.VideoView;
+import dev.strengthphone.client.video.VoiceIO;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -13,14 +17,12 @@ public class FaceTimeApp extends App {
     private final List<PlayerInfo> online = new ArrayList<>();
     private long lastBuild;
     private float scroll;
-    private final TextField quick = new TextField();
 
     public FaceTimeApp(PhoneUI p) {
         super(p);
-        quick.max = 100;
     }
 
-    @Override public boolean wantsText() { return quick.focused; }
+
 
     private void rebuild() {
         online.clear();
@@ -71,6 +73,7 @@ public class FaceTimeApp extends App {
         g.fill(0, 0, W, top - 2, 0xFF000000);
         g.fill(0, bottom, W, H, 0xFF000000);
         Gfx.text(g, "FaceTime", 14, 34, 0xFFFFFFFF, 1.9f, false);
+        Gfx.button(g, W - 84, 30, 70, 16, "Test call", 0xFF3A2466, 0xFFFFFFFF, Gfx.in(mx, my, W - 84, 30, 70, 16));
         boolean comp = CallState.hasCompanion();
         Gfx.rrect(g, 12, 62, W - 24, 28, 8, comp ? 0xFF16361F : 0xFF3A2E12);
         List<String> l = Gfx.wrap(comp ? "Companion detected: calls ring on the other player's phone."
@@ -123,28 +126,58 @@ public class FaceTimeApp extends App {
     }
 
     private void renderConnected(GuiGraphics g, int mx, int my) {
-        bg(g);
-        bigFace(g, 110, 56);
-        // self tile (picture-in-picture)
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) {
-            PlayerInfo me = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
-            Gfx.rrect(g, W - 58, 36, 46, 46, 8, 0xFF000000);
-            Gfx.avatar(g, mc.player.getName().getString(), me, W - 55, 39, 40);
+        g.fill(0, 0, W, H, 0xFF07050C);
+        boolean live = CallVideo.peerLive();
+        if (live) VideoView.draw(g, CallVideo.peerFrame, 0, 0, W, 300, false);
+        else {
+            bigFace(g, 96, 80);
+            Gfx.textC(g, CallState.testMode ? "Turn your camera on" : "Waiting for " + CallState.peerName + "'s camera...",
+                    W / 2f, 190, 0xFF9A90B8, 0.8f, false);
         }
+        // name + timer over the video
+        g.fill(0, 0, W, 54, 0x77000000);
         long s = (System.currentTimeMillis() - CallState.since) / 1000;
-        Gfx.textC(g, CallState.peerName, W / 2f, 182, 0xFFFFFFFF, 1.5f, false);
-        Gfx.textC(g, String.format("%d:%02d", s / 60, s % 60), W / 2f, 200, 0xFF8EE08E, 1f, false);
-        quick.draw(g, 10, 262, W - 20, 20, "Send a quick message", 0xFF2A2F3A, 0xFFFFFFFF, 0xFF8E9AAE);
-        Gfx.textC(g, "Enter sends via /" + PhoneConfig.get().messageCommand, W / 2f, 286, 0xFF6C7686, 0.6f, false);
-        roundBtn(g, W / 2, 335, 0xFFFF3B30, false, mx, my);
-        Gfx.textC(g, "End", W / 2f, 365, 0xFFFFFFFF, 0.75f, false);
+        Gfx.text(g, CallState.peerName, 14, 30, 0xFFFFFFFF, 1.0f, true);
+        Gfx.textR(g, String.format("%d:%02d", s / 60, s % 60), W - 14, 31, 0xFF8EE08E, 0.9f);
+        // picture-in-picture (you)
+        int px = W - 64, py = 224;
+        Gfx.rrect(g, px - 2, py - 2, 56, 82, 6, 0xFF8B3DFF);
+        if (CallState.camOn && PovCapture.fresh()) VideoView.draw(g, PovCapture.latest, px, py, 52, 78, CallState.selfie);
+        else {
+            g.fill(px, py, px + 52, py + 78, 0xFF14102A);
+            Gfx.textC(g, "Camera off", px + 26, py + 34, 0xFF9A90B8, 0.6f, false);
+        }
+        if (CallState.testMode) Gfx.text(g, "Test call: you see and hear yourself", 14, 306, 0xFFE8C65A, 0.65f, false);
+        else if (!live && CallState.camOn) Gfx.text(g, "Video needs the phone mod on both sides", 14, 306, 0xFF6F6590, 0.6f, false);
+        if (!VoiceIO.micOk) Gfx.text(g, "No microphone found: you can listen but not speak", 14, 316, 0xFFFF6B6B, 0.6f, false);
+        // controls
+        circ(g, 28, 360, CallState.micMuted ? 0xFFFFFFFF : 0xFF3A2466, mx, my);
+        Gfx.rrect(g, 25, 352, 6, 11, 3, CallState.micMuted ? 0xFF111111 : 0xFFFFFFFF);
+        g.fill(27, 365, 29, 369, CallState.micMuted ? 0xFF111111 : 0xFFFFFFFF);
+        if (CallState.micMuted) Gfx.line(g, 20, 369, 36, 351, 0xFFFF3B30, 2);
+        circ(g, 76, 360, CallState.camOn ? 0xFF3A2466 : 0xFFFFFFFF, mx, my);
+        Icons.draw(g, "facetime", 66, 350, 20);
+        if (!CallState.camOn) Gfx.line(g, 68, 370, 84, 351, 0xFFFF3B30, 2);
+        circ(g, 124, 360, CallState.selfie ? 0xFF8B3DFF : 0xFF3A2466, mx, my);
+        Gfx.textC(g, "<>", 124, 356, 0xFFFFFFFF, 1.4f, false);
+        circ(g, 172, 360, 0xFFFF3B30, mx, my);
+        Gfx.line(g, 165, 353, 179, 367, 0xFFFFFFFF, 2);
+        Gfx.line(g, 165, 367, 179, 353, 0xFFFFFFFF, 2);
+        String[] lab = {CallState.micMuted ? "Unmute" : "Mute", CallState.camOn ? "Camera" : "Cam off", CallState.selfie ? "Front" : "Flip", "End"};
+        int[] cx = {28, 76, 124, 172};
+        for (int i = 0; i < 4; i++) Gfx.textC(g, lab[i], cx[i], 385, 0xFFB8AED0, 0.6f, false);
+    }
+
+    private void circ(GuiGraphics g, int cx, int cy, int color, int mx, int my) {
+        boolean hv = Gfx.in(mx, my, cx - 20, cy - 20, 40, 40);
+        Gfx.circle(g, cx, cy, 20, hv ? Gfx.lerp(color, 0xFFFFFFFF, 0.15f) : color);
     }
 
     @Override
     public boolean click(int mx, int my, int b) {
         switch (CallState.phase) {
             case IDLE -> {
+                if (Gfx.in(mx, my, W - 84, 30, 70, 16)) { CallState.startTest(); return true; }
                 int top = 96, row = 32;
                 if (my >= top && my < H - 24) {
                     for (int i = 0; i < online.size(); i++) {
@@ -165,23 +198,15 @@ public class FaceTimeApp extends App {
                 if (Gfx.in(mx, my, W / 2 - 24, 306, 48, 48)) CallState.end();
             }
             case CONNECTED -> {
-                quick.focused = Gfx.in(mx, my, 10, 262, W - 20, 20);
-                if (Gfx.in(mx, my, W / 2 - 24, 311, 48, 48)) CallState.end();
+                if (Gfx.in(mx, my, 8, 340, 40, 40)) CallState.micMuted = !CallState.micMuted;
+                else if (Gfx.in(mx, my, 56, 340, 40, 40)) CallState.camOn = !CallState.camOn;
+                else if (Gfx.in(mx, my, 104, 340, 40, 40)) CallState.setSelfie(!CallState.selfie);
+                else if (Gfx.in(mx, my, 152, 340, 40, 40)) CallState.end();
             }
         }
         return true;
     }
 
     @Override public void scroll(float a) { scroll -= a * 24; }
-    @Override public void typed(char c) { quick.type(c); }
-
-    @Override
-    public void key(int key, boolean down) {
-        if (down && quick.key(key) && !quick.text.isBlank() && CallState.phase == CallState.Phase.CONNECTED) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null)
-                mc.player.connection.sendCommand(PhoneConfig.get().messageCommand + " " + CallState.peerName + " " + quick.text);
-            quick.text = "";
-        }
-    }
+    @Override public void typed(char c) { }
 }

@@ -45,6 +45,7 @@ public class StrengthPhoneClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         PhoneConfig.load();
+        dev.strengthphone.client.video.PovCapture.init();
 
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("strengthphone", "phone"));
         OPEN_KEY = KeyBindingHelper.registerKeyBinding(
@@ -75,6 +76,7 @@ public class StrengthPhoneClient implements ClientModInitializer {
             }
             if (!(mc.screen instanceof PhoneScreen) && !HeldPhone.active()) PhoneConfig.get().charge(1f / 20f);
             CallState.tick(mc);
+            dev.strengthphone.client.video.VoiceIO.flush();
             ClockApp.backgroundTick(mc);
             CameraJob.tick(mc);
         });
@@ -86,6 +88,12 @@ public class StrengthPhoneClient implements ClientModInitializer {
                 (message, signed, sender, params, ts) -> mention(message.getString(), true));
 
         ClientPlayNetworking.registerGlobalReceiver(PhoneSignal.TYPE, (payload, context) -> CallState.onSignal(payload));
+        ClientPlayNetworking.registerGlobalReceiver(dev.strengthphone.net.VideoFrame.TYPE,
+                (payload, context) -> dev.strengthphone.client.video.CallVideo.onRemote(payload));
+        ClientPlayNetworking.registerGlobalReceiver(dev.strengthphone.net.VoiceChunk.TYPE, (payload, context) -> {
+            if (CallState.phase == CallState.Phase.CONNECTED && !CallState.testMode)
+                dev.strengthphone.client.video.VoiceIO.play(payload.data());
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
             CallState.reset();
             PhoneConfig.save();

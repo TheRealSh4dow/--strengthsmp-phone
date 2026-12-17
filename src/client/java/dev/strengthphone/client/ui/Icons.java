@@ -102,6 +102,59 @@ public final class Icons {
                 }
                 Gfx.circle(g, 20, 27, 3, WHITE);
             }
+            case "calculator" -> {
+                Gfx.rrect(g, 0, 0, 40, 40, 10, 0xFF1C1C1E);
+                Gfx.rrect(g, 6, 6, 28, 8, 3, 0xFF4A4A52);
+                for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++)
+                    Gfx.circle(g, 10 + j * 10, 21 + i * 6, 2, i == 0 && j == 2 || j == 2 ? 0xFFFF9F0A : 0xFF8E8E98);
+            }
+            case "notes" -> {
+                Gfx.rrectGrad(g, 0, 0, 40, 40, 10, 0xFFFFE066, 0xFFE0A800);
+                for (int i = 0; i < 4; i++) g.fill(8, 12 + i * 7, 32, 13 + i * 7, 0x66FFFFFF);
+                Gfx.rrect(g, 0, 0, 40, 7, 0, 0x55FFFFFF);
+            }
+            case "maps" -> {
+                Gfx.rrectGrad(g, 0, 0, 40, 40, 10, 0xFF5BE17A, 0xFF2E7D4A);
+                Gfx.line(g, 6, 28, 34, 12, 0xFFFFFFFF, 2);
+                Gfx.circle(g, 20, 17, 6, 0xFFFF3B30);
+                Gfx.circle(g, 20, 17, 2, 0xFFFFFFFF);
+                g.fill(19, 22, 21, 30, 0xFFFF3B30);
+            }
+            case "piano" -> {
+                Gfx.rrect(g, 0, 0, 40, 40, 10, 0xFF1C1C1E);
+                for (int i = 0; i < 5; i++) Gfx.rrect(g, 5 + i * 6, 8, 5, 24, 1, 0xFFFFFFFF);
+                for (int i : new int[]{0, 1, 3}) Gfx.rrect(g, 9 + i * 6, 8, 4, 14, 1, 0xFF000000);
+            }
+            case "snake" -> {
+                Gfx.rrectGrad(g, 0, 0, 40, 40, 10, 0xFF7B2FF7, 0xFF2A1458);
+                int[][] seg = {{8, 28}, {14, 28}, {20, 28}, {20, 22}, {20, 16}, {26, 16}, {32, 16}};
+                for (int[] s2 : seg) Gfx.rrect(g, s2[0] - 3, s2[1] - 3, 7, 7, 2, 0xFFB57BFF);
+                Gfx.circle(g, 32, 14, 1, 0xFFFFFFFF);
+            }
+            case "game2048" -> {
+                Gfx.rrectGrad(g, 0, 0, 40, 40, 10, 0xFFFFB300, 0xFFFF6B00);
+                Gfx.textC(g, "2048", 20, 15, 0xFFFFFFFF, 1.2f, false);
+                Gfx.rrect(g, 7, 26, 11, 8, 2, 0x88FFFFFF);
+                Gfx.rrect(g, 22, 26, 11, 8, 2, 0xCCFFFFFF);
+            }
+            case "flappy" -> {
+                Gfx.rrectGrad(g, 0, 0, 40, 40, 10, 0xFF6FB4FF, 0xFFB57BFF);
+                g.fill(28, 0, 36, 14, 0xFF2E9E5B);
+                g.fill(28, 28, 36, 40, 0xFF2E9E5B);
+                Gfx.circle(g, 15, 21, 7, 0xFFFFD60A);
+                Gfx.circle(g, 18, 19, 2, 0xFFFFFFFF);
+                Gfx.rrect(g, 20, 22, 6, 3, 1, 0xFFFF6B00);
+            }
+            case "minesweeper" -> {
+                Gfx.rrect(g, 0, 0, 40, 40, 10, 0xFF3A2466);
+                Gfx.circle(g, 20, 20, 8, 0xFF111111);
+                for (int i = 0; i < 4; i++) {
+                    double a = i * Math.PI / 4;
+                    Gfx.line(g, (int) (20 - 12 * Math.cos(a)), (int) (20 - 12 * Math.sin(a)),
+                            (int) (20 + 12 * Math.cos(a)), (int) (20 + 12 * Math.sin(a)), 0xFF111111, 2);
+                }
+                Gfx.circle(g, 17, 17, 2, 0xFFFFFFFF);
+            }
             case "settings" -> {
                 Gfx.rrectGrad(g, 0, 0, 40, 40, 10, 0xFF8E8E98, 0xFF4A4A52);
                 Gfx.circle(g, 20, 20, 12, 0xFFD8D8DE);
